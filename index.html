@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Târg de Crăciun — Scenă Interactivă Three.js</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    #stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      background: #1a2634;
+    }
+    #stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #pins-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #pins-layer.pins-visible {
+      opacity: 1;
+    }
+    .hotspot-pin {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      border-radius: 9999px;
+      background: rgba(255, 226, 138, 0.92);
+      border: 2px solid rgba(255, 252, 240, 0.95);
+      box-shadow: 0 0 12px rgba(255, 200, 80, 0.95);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.2s ease;
+    }
+    .hotspot-pin::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 224, 130, 0.65);
+      animation: pinPulse 2.2s ease-out infinite;
+    }
+    .hotspot-pin:hover {
+      transform: scale(1.25);
+    }
+    @keyframes pinPulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    #tooltip {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      max-width: 240px;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.625rem;
+      background: rgba(24, 29, 38, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 222, 148, 0.35);
+      color: #f8f5ee;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+    #tooltip.visible {
+      opacity: 1;
+      transform: translate(-50%, -112%);
+    }
+    .ctrl-btn {
+      padding: 0.32rem 0.65rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-4 m-0">
+  <div class="max-w-5xl mx-auto space-y-2.5 min-w-0">
+    <!-- Interactive Three.js Stage -->
+    <div id="stage" class="border border-[var(--border)] shadow-md">
+      <div id="pins-layer"></div>
+      <div id="tooltip" role="status" aria-live="polite">
+        <div id="tooltip-title" class="text-xs font-semibold text-amber-200"></div>
+        <div id="tooltip-desc" class="text-xs text-stone-200 mt-0.5 leading-snug"></div>
+      </div>
+    </div>
+
+    <!-- Compact Interactive Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-parallax" type="button" class="ctrl-btn" data-active="true">Parallax 3D</button>
+        <button id="btn-pins" type="button" class="ctrl-btn" data-active="false">Puncte interactive</button>
+        <button id="btn-sound" type="button" class="ctrl-btn" data-active="false">Sunet: Oprit</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+          <span>Ninsoare</span>
+          <input id="snow-slider" type="range" min="0" max="180" value="100" class="w-20 sm:w-24 accent-[var(--primary)]" />
+        </label>
+
+        <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+          <span>Lumină</span>
+          <select id="mood-select" class="px-2 py-1 rounded-md bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] text-xs">
+            <option value="0" selected>Original</option>
+            <option value="1">Cald</option>
+            <option value="2">Seară magică</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>/*__INLINE_ASSETS__*/</script>
+  <script>/*__INLINE_BUNDLE__*/</script>
+</body>
+</html>
